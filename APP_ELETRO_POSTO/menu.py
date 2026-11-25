@@ -84,6 +84,28 @@ def Menu(janela, abrir_login=None, abrir_cadastro=None, abrir_perfil=None, usuar
             except Exception as e:
                 messagebox.showinfo("Navegação", f"Mapa de Eletropostos solicitado. ({e})")
 
+    def nav_graficos():
+        try:
+            from grafico import GraficoBancoApp
+            GraficoBancoApp(
+                janela,
+                lambda: Menu(janela, nav_login, nav_cadastro, nav_perfil, usuario_atual, nav_logout, nav_mapa),
+                nav_analise,
+            )
+        except Exception as e:
+            messagebox.showinfo("Navegação", f"Tela de Gráficos solicitada. ({e})")
+
+    def nav_analise():
+        try:
+            from analise import AnaliseBancoApp
+            AnaliseBancoApp(
+                janela,
+                lambda: Menu(janela, nav_login, nav_cadastro, nav_perfil, usuario_atual, nav_logout, nav_mapa),
+                nav_graficos,
+            )
+        except Exception as e:
+            messagebox.showinfo("Navegação", f"Tela de Análise solicitada. ({e})")
+
     # Container com rolagem para adaptação a diferentes tamanhos de tela
     scroll_container = ctk.CTkScrollableFrame(
         janela,
@@ -173,11 +195,39 @@ def Menu(janela, abrir_login=None, abrir_cadastro=None, abrir_perfil=None, usuar
         hover_color="#182330",
         text_color=COLOR_TEXT_MUTED,
         font=ctk.CTkFont(family="Segoe UI", size=13),
-        width=120,
+        width=110,
         height=32,
         command=nav_perfil
     )
-    btn_area.pack(side="left", padx=4)
+    btn_area.pack(side="left", padx=3)
+
+    # Link Gráficos do Banco
+    btn_graficos = ctk.CTkButton(
+        actions_frame,
+        text="📊 Gráficos",
+        fg_color="transparent",
+        hover_color="#182330",
+        text_color=COLOR_TEXT_MUTED,
+        font=ctk.CTkFont(family="Segoe UI", size=13),
+        width=90,
+        height=32,
+        command=nav_graficos
+    )
+    btn_graficos.pack(side="left", padx=3)
+
+    # Link Análise do Banco
+    btn_analise = ctk.CTkButton(
+        actions_frame,
+        text="📈 Análise BD",
+        fg_color="transparent",
+        hover_color="#182330",
+        text_color=COLOR_TEXT_MUTED,
+        font=ctk.CTkFont(family="Segoe UI", size=13),
+        width=100,
+        height=32,
+        command=nav_analise
+    )
+    btn_analise.pack(side="left", padx=3)
 
     if usuario_atual:
         primeiro_nome = usuario_atual.get("nome", "Usuário").split()[0]
