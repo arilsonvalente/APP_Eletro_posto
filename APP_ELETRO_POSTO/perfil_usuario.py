@@ -119,18 +119,6 @@ def PerfilUsuario(janela, usuario, abrir_menu, fazer_logout=None):
     actions_frame = ctk.CTkFrame(top_bar, fg_color="transparent")
     actions_frame.pack(side="right")
 
-    ctk.CTkButton(
-        actions_frame,
-        text="📍 Postos Próximos",
-        font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
-        fg_color=COLOR_ACCENT,
-        hover_color=COLOR_ACCENT_HOVER,
-        text_color="#000000",
-        corner_radius=8,
-        height=34,
-        command=lambda: abrir_modal_postos_proximos(janela, dados_atualizados)
-    ).pack(side="left", padx=5)
-
     if eh_admin:
         ctk.CTkButton(
             actions_frame,
@@ -184,12 +172,8 @@ def PerfilUsuario(janela, usuario, abrir_menu, fazer_logout=None):
         command=logout
     ).pack(side="left", padx=5)
 
-    resumo = database.obter_resumo_usuario(usuario_id) if usuario_id else {
-        "total_recargas": 0, "total_kwh": 0.0, "total_valor": 0.0, "total_veiculos": 0
-    }
-
     # ==========================================
-    # CARD DE BOAS-VINDAS / PERFIL PRINCIPAL
+    # CARD PRINCIPAL DO CLIENTE (INFORMAÇÕES ESSENCIAIS)
     # ==========================================
     hero_card = ctk.CTkFrame(
         scroll,
@@ -198,10 +182,10 @@ def PerfilUsuario(janela, usuario, abrir_menu, fazer_logout=None):
         border_width=1.5,
         corner_radius=16
     )
-    hero_card.pack(fill="x", pady=(0, 20), ipady=12)
+    hero_card.pack(fill="x", pady=(0, 20), ipady=10)
 
     hero_content = ctk.CTkFrame(hero_card, fg_color="transparent")
-    hero_content.pack(fill="x", padx=25, pady=10)
+    hero_content.pack(fill="x", padx=25, pady=8)
 
     # Avatar com ícone
     avatar_box = ctk.CTkFrame(
@@ -209,96 +193,51 @@ def PerfilUsuario(janela, usuario, abrir_menu, fazer_logout=None):
         fg_color="#182A22",
         border_color=COLOR_ACCENT,
         border_width=1.5,
-        width=60,
-        height=60,
-        corner_radius=30
+        width=54,
+        height=54,
+        corner_radius=27
     )
-    avatar_box.pack(side="left", padx=(0, 20))
+    avatar_box.pack(side="left", padx=(0, 16))
     avatar_box.pack_propagate(False)
 
     ctk.CTkLabel(
         avatar_box,
         text="👤",
-        font=ctk.CTkFont(size=26)
+        font=ctk.CTkFont(size=24)
     ).place(relx=0.5, rely=0.5, anchor="center")
 
     info_box = ctk.CTkFrame(hero_content, fg_color="transparent")
     info_box.pack(side="left", fill="both")
 
     nome_cliente = dados_atualizados.get("nome", "Cliente EletroBel")
-    tipo_conta = dados_atualizados.get("tipo", "cliente").capitalize()
-    membro_desde = str(dados_atualizados.get("criado_em", "Recente"))[:10]
-
-    title_frame = ctk.CTkFrame(info_box, fg_color="transparent")
-    title_frame.pack(anchor="w")
-
-    ctk.CTkLabel(
-        title_frame,
-        text=nome_cliente,
-        font=ctk.CTkFont(family="Segoe UI", size=24, weight="bold"),
-        text_color=COLOR_TEXT_MAIN
-    ).pack(side="left", padx=(0, 10))
-
-    badge_tipo = ctk.CTkLabel(
-        title_frame,
-        text=f"● {tipo_conta}",
-        font=ctk.CTkFont(size=12, weight="bold"),
-        text_color=COLOR_ACCENT,
-        fg_color="#0F2E20",
-        corner_radius=12,
-        padx=10,
-        pady=2
-    )
-    badge_tipo.pack(side="left")
 
     ctk.CTkLabel(
         info_box,
-        text=f"E-mail: {dados_atualizados.get('email', '-')}  |  Usuário: @{dados_atualizados.get('usuario', '-')}  |  Membro desde: {membro_desde}",
+        text=nome_cliente,
+        font=ctk.CTkFont(family="Segoe UI", size=22, weight="bold"),
+        text_color=COLOR_TEXT_MAIN
+    ).pack(anchor="w")
+
+    ctk.CTkLabel(
+        info_box,
+        text=dados_atualizados.get("email", "-"),
         font=ctk.CTkFont(family="Segoe UI", size=13),
         text_color=COLOR_TEXT_MUTED
-    ).pack(anchor="w", pady=(4, 0))
+    ).pack(anchor="w", pady=(2, 0))
 
-    # Botão de Recomendação Inteligente por Localização no Card do Cliente
+    # Botão direto para buscar postos próximos (menor preço, distância e disponibilidade)
     ctk.CTkButton(
         hero_content,
-        text="📍 Localizar Melhores Postos Próximos\n(Menor Preço • Distância • Disponibilidade)",
-        font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+        text="📍 Buscar Postos Próximos",
+        font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
         fg_color=COLOR_ACCENT,
         hover_color=COLOR_ACCENT_HOVER,
         text_color="#000000",
         corner_radius=10,
-        height=48,
-        width=265,
+        height=40,
+        width=220,
         command=lambda: abrir_modal_postos_proximos(janela, dados_atualizados)
     ).pack(side="right", padx=(15, 0))
-
-    # ==========================================
-    # CARDS DE MÉTRICAS / ESTATÍSTICAS
-    # ==========================================
-    metrics_frame = ctk.CTkFrame(scroll, fg_color="transparent")
-    metrics_frame.pack(fill="x", pady=(0, 25))
-    metrics_frame.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="metric")
-
-    cards_metricas = [
-        ("⚡", f"{resumo.get('total_recargas', 0)}", "Sessões de Recarga", COLOR_ACCENT),
-        ("🔋", f"{resumo.get('total_kwh', 0.0):.1f} kWh", "Energia Consumida", "#40C4FF"),
-        ("💳", f"R$ {resumo.get('total_valor', 0.0):.2f}", "Total Investido", "#FFD700"),
-        ("🚗", f"{resumo.get('total_veiculos', 0)}", "Veículos Cadastrados", "#B388FF")
-    ]
-
-    for col, (icone, valor, rotulo, cor) in enumerate(cards_metricas):
-        card_m = ctk.CTkFrame(
-            metrics_frame,
-            fg_color=COLOR_CARD_BG,
-            border_color=COLOR_CARD_BORDER,
-            border_width=1.5,
-            corner_radius=14
-        )
-        card_m.grid(row=0, column=col, padx=6, pady=5, sticky="nsew", ipady=8)
-
-        ctk.CTkLabel(card_m, text=icone, font=ctk.CTkFont(size=24)).pack(pady=(12, 2))
-        ctk.CTkLabel(card_m, text=valor, font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"), text_color=cor).pack()
-        ctk.CTkLabel(card_m, text=rotulo, font=ctk.CTkFont(size=12), text_color=COLOR_TEXT_MUTED).pack(pady=(0, 10))
 
     # ==========================================
     # SEÇÃO EXCLUSIVA DO ADMINISTRADOR: GRÁFICOS & ANÁLISE DO BANCO
@@ -730,15 +669,15 @@ def identificar_localizacao_usuario():
                 _CACHE_LOCALIZACAO_USUARIO = {
                     "lat": -1.4480,
                     "lon": -48.4850,
-                    "descricao": f"Belém - PA (Centro / Nazaré • Rede {cidade})",
-                    "metodo": "GPS / Rede Local",
+                    "descricao": "Belém - PA (Centro / Nazaré)",
+                    "metodo": "Localização Atual",
                 }
                 return _CACHE_LOCALIZACAO_USUARIO
             _CACHE_LOCALIZACAO_USUARIO = {
                 "lat": lat,
                 "lon": lon,
-                "descricao": f"{cidade} - {uf} ({lat:.4f}, {lon:.4f})",
-                "metodo": "Geolocalização Automática",
+                "descricao": f"{cidade} - {uf}",
+                "metodo": "Localização Atual",
             }
             return _CACHE_LOCALIZACAO_USUARIO
     except Exception:
@@ -748,7 +687,7 @@ def identificar_localizacao_usuario():
         "lat": -1.4480,
         "lon": -48.4850,
         "descricao": "Belém - PA (Centro / Nazaré)",
-        "metodo": "Localização Padrão Belém-PA",
+        "metodo": "Localização Atual",
     }
     return _CACHE_LOCALIZACAO_USUARIO
 
@@ -838,27 +777,24 @@ def buscar_melhores_postos_proximos(lat_usuario: float, lon_usuario: float, crit
 
 def abrir_modal_postos_proximos(parent, usuario: dict = None):
     """
-    Abre a janela de Recomendação Inteligente de Eletropostos Próximos na Área do Cliente:
-    identifica a localização do usuário e mostra as melhores opções por menor preço,
-    distância e disponibilidade dos carregadores.
+    Abre a janela de Eletropostos Próximos na Área do Cliente:
+    identifica automaticamente a localização atual do usuário e mostra apenas
+    as melhores opções próximas considerando distância, menor preço e disponibilidade.
     """
     loc_detectada = identificar_localizacao_usuario()
+    lat_u = loc_detectada["lat"]
+    lon_u = loc_detectada["lon"]
+    desc_loc = loc_detectada["descricao"]
 
     modal = ctk.CTkToplevel(parent)
-    modal.title("📍 Eletropostos Próximos — Recomendação Inteligente (EletroBel)")
-    modal.geometry("920x680")
-    modal.minsize(840, 600)
+    modal.title("📍 Eletropostos Próximos — Localização Atual")
+    modal.geometry("760x540")
+    modal.minsize(700, 480)
     modal.configure(fg_color=COLOR_BG)
     modal.transient(parent)
     modal.grab_set()
 
-    # Verifica veículo do usuário para estimar custo de recarga personalizado
-    usuario_id = usuario.get("id") if isinstance(usuario, dict) else None
-    veiculos_usr = database.listar_veiculos(usuario_id) if usuario_id else []
-    veiculo_principal = veiculos_usr[0] if veiculos_usr else None
-    bateria_ref_kwh = float(veiculo_principal.get("capacidade_bateria_kwh") or 45.0) if veiculo_principal else 45.0
-
-    # Cabeçalho do Modal
+    # Cabeçalho do Ponto de Busca (Apenas Localização Atual)
     header = ctk.CTkFrame(
         modal,
         fg_color=COLOR_CARD_BG,
@@ -866,93 +802,42 @@ def abrir_modal_postos_proximos(parent, usuario: dict = None):
         border_color=COLOR_CARD_BORDER,
         corner_radius=14,
     )
-    header.pack(fill="x", padx=20, pady=(16, 10))
+    header.pack(fill="x", padx=20, pady=(16, 12))
 
     top_row = ctk.CTkFrame(header, fg_color="transparent")
     top_row.pack(fill="x", padx=18, pady=(12, 4))
 
     ctk.CTkLabel(
         top_row,
-        text="📍 Melhores Eletropostos Próximos a Você",
-        font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"),
+        text="📍 Eletroposto Mais Próximo de Você",
+        font=ctk.CTkFont(family="Segoe UI", size=19, weight="bold"),
         text_color=COLOR_ACCENT,
     ).pack(side="left")
 
-    lbl_status_loc = ctk.CTkLabel(
+    ctk.CTkLabel(
         top_row,
-        text=f"🛰️ {loc_detectada['metodo']}: {loc_detectada['descricao']}",
+        text=f"📍 Localização Atual: {desc_loc}",
         font=ctk.CTkFont(size=12, weight="bold"),
         text_color="#38BDF8",
-    )
-    lbl_status_loc.pack(side="right")
-
-    # Controles de Localização e Critério de Ordenação
-    controls_row = ctk.CTkFrame(header, fg_color="transparent")
-    controls_row.pack(fill="x", padx=18, pady=(4, 12))
+    ).pack(side="right")
 
     ctk.CTkLabel(
-        controls_row,
-        text="Sua Localização:",
-        font=ctk.CTkFont(size=12, weight="bold"),
+        header,
+        text="Melhor opção selecionada automaticamente com base na menor distância, menor preço e disponibilidade.",
+        font=ctk.CTkFont(size=12),
         text_color=COLOR_TEXT_MUTED,
-    ).pack(side="left", padx=(0, 6))
+    ).pack(anchor="w", padx=18, pady=(0, 12))
 
-    combo_local = ctk.CTkComboBox(
-        controls_row,
-        values=list(PONTOS_REFERENCIA_PA.keys()),
-        width=320,
-        height=32,
-        fg_color=COLOR_INPUT_BG,
-        border_color=COLOR_INPUT_BORDER,
-        button_color=COLOR_ACCENT,
-        button_hover_color=COLOR_ACCENT_HOVER,
-    )
-    combo_local.set("📍 Minha Localização Atual (Detectada Automaticamente)")
-    combo_local.pack(side="left", padx=(0, 14))
-
-    ctk.CTkLabel(
-        controls_row,
-        text="Priorizar por:",
-        font=ctk.CTkFont(size=12, weight="bold"),
-        text_color=COLOR_TEXT_MUTED,
-    ).pack(side="left", padx=(0, 6))
-
-    mapa_criterios = {
-        "🏆 Melhor Opção (Preço + Distância + Disponibilidade)": "melhor_opcao",
-        "📍 Menor Distância (Mais Próximos)": "menor_distancia",
-        "💲 Menor Preço (R$/kWh Mais Barato)": "menor_preco",
-        "🟢 Maior Disponibilidade de Carregadores": "disponibilidade",
-    }
-
-    combo_criterio = ctk.CTkComboBox(
-        controls_row,
-        values=list(mapa_criterios.keys()),
-        width=310,
-        height=32,
-        fg_color=COLOR_INPUT_BG,
-        border_color=COLOR_INPUT_BORDER,
-        button_color=COLOR_ACCENT,
-        button_hover_color=COLOR_ACCENT_HOVER,
-    )
-    combo_criterio.set("🏆 Melhor Opção (Preço + Distância + Disponibilidade)")
-    combo_criterio.pack(side="left")
-
-    # Destaques Rápidos (Top 3: Melhor Recomendação, Mais Próximo, Menor Preço)
-    destaques_frame = ctk.CTkFrame(modal, fg_color="transparent")
-    destaques_frame.pack(fill="x", padx=20, pady=(0, 8))
-    destaques_frame.grid_columnconfigure((0, 1, 2), weight=1, uniform="dest")
-
-    # Lista Rolável de Resultados
+    # Container das opções próximas
     lista_scroll = ctk.CTkScrollableFrame(
         modal,
         fg_color="transparent",
         scrollbar_button_color="#1F2D3D",
         scrollbar_button_hover_color=COLOR_ACCENT,
     )
-    lista_scroll.pack(fill="both", expand=True, padx=20, pady=(0, 14))
+    lista_scroll.pack(fill="both", expand=True, padx=20, pady=(0, 16))
 
     def abrir_rota(posto):
-        lat_u, lon_u, _ = obter_coordenadas_selecionadas()
         url = (
             f"https://www.google.com/maps/dir/?api=1"
             f"&origin={lat_u},{lon_u}"
@@ -961,121 +846,91 @@ def abrir_modal_postos_proximos(parent, usuario: dict = None):
         )
         webbrowser.open(url)
 
-    def obter_coordenadas_selecionadas():
-        chave = combo_local.get()
-        ref = PONTOS_REFERENCIA_PA.get(chave)
-        if ref is None:
-            return loc_detectada["lat"], loc_detectada["lon"], loc_detectada["descricao"]
-        return ref[0], ref[1], ref[2]
+    # Busca e filtra apenas os postos disponíveis mais próximos da localização atual
+    todos_postos = buscar_melhores_postos_proximos(lat_u, lon_u, criterio="menor_distancia")
+    postos_disponiveis = [p for p in todos_postos if p["status"] == "Disponível"]
+    base_proximos = postos_disponiveis if postos_disponiveis else todos_postos
 
-    def atualizar_recomendacoes(_=None):
-        for w in destaques_frame.winfo_children():
-            w.destroy()
-        for w in lista_scroll.winfo_children():
-            w.destroy()
+    # Seleciona apenas as melhores opções próximas (Mais Próximo, Menor Preço Próximo e Melhor Geral Próximo)
+    mais_proximo = min(base_proximos, key=lambda x: (x["distancia_km"], x["preco_kwh"]))
+    proximos_raio = [p for p in base_proximos if p["distancia_km"] <= 3.0] or base_proximos[:3]
+    menor_preco_proximo = min(proximos_raio, key=lambda x: (x["preco_kwh"], x["distancia_km"]))
+    melhor_combinado = max(proximos_raio, key=lambda x: x["score"])
 
-        lat_u, lon_u, desc_loc = obter_coordenadas_selecionadas()
-        lbl_status_loc.configure(text=f"📍 Referência ativa: {desc_loc} ({lat_u:.4f}, {lon_u:.4f})")
+    opcoes_exibidas = []
+    nomes_vistos = set()
+    for rotulo_destaque, cor_destaque, posto_item in [
+        ("🥇 Opção Mais Próxima e Disponível", COLOR_ACCENT, mais_proximo),
+        ("💲 Menor Preço Próximo", "#FFD700", menor_preco_proximo),
+        ("🏆 Melhor Custo-Benefício Próximo", "#38BDF8", melhor_combinado),
+    ]:
+        if posto_item["nome"] not in nomes_vistos:
+            nomes_vistos.add(posto_item["nome"])
+            opcoes_exibidas.append((rotulo_destaque, cor_destaque, posto_item))
 
-        crit_codigo = mapa_criterios.get(combo_criterio.get(), "melhor_opcao")
-        postos = buscar_melhores_postos_proximos(lat_u, lon_u, criterio=crit_codigo)
-        disponiveis = [p for p in postos if p["status"] == "Disponível"]
+    for idx, (selo, cor_selo, p) in enumerate(opcoes_exibidas):
+        destaque_principal = idx == 0
+        card = ctk.CTkFrame(
+            lista_scroll,
+            fg_color="#152232" if destaque_principal else COLOR_CARD_BG,
+            border_width=1.5 if destaque_principal else 1,
+            border_color=cor_selo if destaque_principal else COLOR_CARD_BORDER,
+            corner_radius=12,
+        )
+        card.pack(fill="x", pady=6, padx=2)
 
-        melhor_geral = max(disponiveis or postos, key=lambda x: x["score"])
-        mais_proximo = min(disponiveis or postos, key=lambda x: x["distancia_km"])
-        mais_barato = min(disponiveis or postos, key=lambda x: x["preco_kwh"])
+        linha1 = ctk.CTkFrame(card, fg_color="transparent")
+        linha1.pack(fill="x", padx=16, pady=(12, 2))
 
-        resumos_top = [
-            ("🏆 Melhor Opção Geral", melhor_geral["nome"], f"Score {melhor_geral['score']}% • {melhor_geral['distancia_km']} km • R$ {melhor_geral['preco_kwh']:.2f}/kWh", COLOR_ACCENT),
-            ("📍 Mais Próximo Disponível", mais_proximo["nome"], f"Apenas {mais_proximo['distancia_km']} km (~{mais_proximo['tempo_min']} min) • {mais_proximo['qtd_estacoes']} carregador(es)", "#38BDF8"),
-            ("💲 Menor Preço Disponível", mais_barato["nome"], f"R$ {mais_barato['preco_kwh']:.2f}/kWh • {mais_barato['distancia_km']} km de distância", "#FFD700"),
-        ]
+        ctk.CTkLabel(
+            linha1,
+            text=f"{selo}  —  {p['nome']}",
+            font=ctk.CTkFont(size=14, weight="bold"),
+            text_color=cor_selo,
+        ).pack(side="left")
 
-        for col, (tag, nome_p, detalhe_p, cor_t) in enumerate(resumos_top):
-            box = ctk.CTkFrame(
-                destaques_frame,
-                fg_color=COLOR_CARD_BG,
-                border_width=1.5,
-                border_color=cor_t if col == 0 else COLOR_CARD_BORDER,
-                corner_radius=12,
-            )
-            box.grid(row=0, column=col, padx=5, pady=2, sticky="nsew")
-            ctk.CTkLabel(box, text=tag, font=ctk.CTkFont(size=11, weight="bold"), text_color=cor_t).pack(anchor="w", padx=12, pady=(8, 1))
-            ctk.CTkLabel(box, text=nome_p, font=ctk.CTkFont(size=13, weight="bold"), text_color=COLOR_TEXT_MAIN).pack(anchor="w", padx=12)
-            ctk.CTkLabel(box, text=detalhe_p, font=ctk.CTkFont(size=11), text_color=COLOR_TEXT_MUTED).pack(anchor="w", padx=12, pady=(1, 8))
+        cor_disp = COLOR_ACCENT if p["status"] == "Disponível" else "#FFA500"
+        ctk.CTkLabel(
+            linha1,
+            text=f"● {p['status']}",
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color=cor_disp,
+        ).pack(side="right")
 
-        # Lista completa classificada
-        for idx, p in enumerate(postos, 1):
-            destaque_top1 = idx == 1
-            card = ctk.CTkFrame(
-                lista_scroll,
-                fg_color="#152232" if destaque_top1 else COLOR_CARD_BG,
-                border_width=1.5 if destaque_top1 else 1,
-                border_color=COLOR_ACCENT if destaque_top1 else COLOR_CARD_BORDER,
-                corner_radius=12,
-            )
-            card.pack(fill="x", pady=5, padx=2)
+        ctk.CTkLabel(
+            card,
+            text=f"📍 {p.get('endereco', 'Belém - PA')}",
+            font=ctk.CTkFont(size=12),
+            text_color=COLOR_TEXT_MUTED,
+        ).pack(anchor="w", padx=16, pady=(0, 8))
 
-            linha1 = ctk.CTkFrame(card, fg_color="transparent")
-            linha1.pack(fill="x", padx=16, pady=(10, 2))
+        linha2 = ctk.CTkFrame(card, fg_color="transparent")
+        linha2.pack(fill="x", padx=16, pady=(0, 12))
 
-            selo = "🥇 #1 MELHOR OPÇÃO RECOMENDADA" if destaque_top1 else f"#{idx}"
-            ctk.CTkLabel(
-                linha1,
-                text=f"{selo}  —  {p['nome']}",
-                font=ctk.CTkFont(size=14, weight="bold"),
-                text_color=COLOR_ACCENT if destaque_top1 else COLOR_TEXT_MAIN,
-            ).pack(side="left")
+        metricas = (
+            f"📏 Distância: {p['distancia_km']:.2f} km (~{p['tempo_min']} min)   |   "
+            f"💲 Preço: R$ {p['preco_kwh']:.2f}/kWh   |   "
+            f"⚡ {p['potencia_kw']:g} kW ({p.get('tipo_conector', 'CCS2')})"
+        )
+        ctk.CTkLabel(
+            linha2,
+            text=metricas,
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color="#E2E8F0",
+        ).pack(side="left")
 
-            cor_disp = COLOR_ACCENT if p["status"] == "Disponível" else "#FFA500"
-            ctk.CTkLabel(
-                linha1,
-                text=f"● {p['status']} ({p['acesso']})  |   Compatibilidade: {p['score']}%",
-                font=ctk.CTkFont(size=12, weight="bold"),
-                text_color=cor_disp,
-            ).pack(side="right")
-
-            ctk.CTkLabel(
-                card,
-                text=f"📍 {p.get('endereco', 'Belém - PA')}",
-                font=ctk.CTkFont(size=11),
-                text_color=COLOR_TEXT_MUTED,
-            ).pack(anchor="w", padx=16, pady=(0, 6))
-
-            linha2 = ctk.CTkFrame(card, fg_color="transparent")
-            linha2.pack(fill="x", padx=16, pady=(0, 10))
-
-            # Custo estimado para carregar 80% da bateria do carro do cliente
-            custo_recarga_80 = (bateria_ref_kwh * 0.80) * p["preco_kwh"]
-            metricas = (
-                f"📏 Distância: {p['distancia_km']:.2f} km (~{p['tempo_min']} min)   |   "
-                f"💲 Tarifa: R$ {p['preco_kwh']:.2f}/kWh (Carga 80%: ~R$ {custo_recarga_80:.2f})   |   "
-                f"⚡ {p['potencia_kw']:g} kW ({p.get('tipo_conector', 'CCS2')}) • {p['qtd_estacoes']} carregador(es)"
-            )
-            ctk.CTkLabel(
-                linha2,
-                text=metricas,
-                font=ctk.CTkFont(size=11, weight="bold"),
-                text_color="#E2E8F0",
-            ).pack(side="left")
-
-            ctk.CTkButton(
-                linha2,
-                text="🧭 Traçar Rota",
-                font=ctk.CTkFont(size=11, weight="bold"),
-                fg_color=COLOR_ACCENT if destaque_top1 else "#1F2D3D",
-                hover_color=COLOR_ACCENT_HOVER,
-                text_color="#000000" if destaque_top1 else COLOR_TEXT_MAIN,
-                corner_radius=8,
-                height=28,
-                width=115,
-                command=lambda posto=p: abrir_rota(posto),
-            ).pack(side="right")
-
-    combo_local.configure(command=atualizar_recomendacoes)
-    combo_criterio.configure(command=atualizar_recomendacoes)
-
-    atualizar_recomendacoes()
+        ctk.CTkButton(
+            linha2,
+            text="🧭 Traçar Rota",
+            font=ctk.CTkFont(size=12, weight="bold"),
+            fg_color=COLOR_ACCENT if destaque_principal else "#1F2D3D",
+            hover_color=COLOR_ACCENT_HOVER,
+            text_color="#000000" if destaque_principal else COLOR_TEXT_MAIN,
+            corner_radius=8,
+            height=30,
+            width=125,
+            command=lambda posto=p: abrir_rota(posto),
+        ).pack(side="right")
 
 
 

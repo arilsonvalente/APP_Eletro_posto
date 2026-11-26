@@ -427,10 +427,6 @@ def LoginApp(janela, abrir_cadastro, abrir_menu, on_login_sucesso=None):
             else:
                 me_lembrar(salvar=False)
 
-            messagebox.showinfo(
-                "Sucesso",
-                f"Login realizado com sucesso!\nBem-vindo(a), {usuario_autenticado['nome']}!",
-            )
             if on_login_sucesso:
                 on_login_sucesso(usuario_autenticado)
             else:
