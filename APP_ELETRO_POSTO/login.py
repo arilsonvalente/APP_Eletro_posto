@@ -2,6 +2,7 @@ import json
 import os
 import customtkinter as ctk
 from tkinter import messagebox
+from PIL import Image
 from database import (
     autenticar_usuario,
     garantir_usuario_admin,
@@ -245,9 +246,6 @@ def LoginApp(janela, abrir_cadastro, abrir_menu, on_login_sucesso=None):
     for widget in janela.winfo_children():
         widget.destroy()
 
-    # Garante que o usuário Administrador (admin / admin123) esteja registrado no banco
-    garantir_usuario_admin(ADMIN_USUARIO, ADMIN_SENHA)
-
     janela.configure(fg_color=COLOR_BG)
 
     # Frame principal para centralização
@@ -265,23 +263,39 @@ def LoginApp(janela, abrir_cadastro, abrir_menu, on_login_sucesso=None):
     )
     card.place(relx=0.5, rely=0.5, anchor="center")
 
-    # Header / Logo
+    # Header / Logo centralizada (LOGO_ELETROBEL_POSTO_NOVO.jpg)
     logo_frame = ctk.CTkFrame(card, fg_color="transparent")
-    logo_frame.pack(pady=(28, 5))
+    logo_frame.pack(fill="x", pady=(22, 6))
 
-    ctk.CTkLabel(
-        logo_frame,
-        text="⚡",
-        font=ctk.CTkFont(size=30, weight="bold"),
-        text_color=COLOR_ACCENT,
-    ).pack(side="left", padx=(0, 8))
-
-    ctk.CTkLabel(
-        logo_frame,
-        text="EletroBel",
-        font=ctk.CTkFont(family="Segoe UI", size=26, weight="bold"),
-        text_color=COLOR_TEXT_MAIN,
-    ).pack(side="left")
+    logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "LOGO_ELETROBEL_POSTO_NOVO.jpg")
+    if os.path.exists(logo_path):
+        try:
+            pil_img = Image.open(logo_path)
+            largura_alvo = 180
+            proporcao = pil_img.height / pil_img.width
+            altura_alvo = int(largura_alvo * proporcao)
+            logo_ctk = ctk.CTkImage(
+                light_image=pil_img,
+                dark_image=pil_img,
+                size=(largura_alvo, altura_alvo),
+            )
+            lbl_logo_img = ctk.CTkLabel(logo_frame, image=logo_ctk, text="")
+            lbl_logo_img.image = logo_ctk
+            lbl_logo_img.pack(anchor="center")
+        except Exception:
+            ctk.CTkLabel(
+                logo_frame,
+                text="⚡ EletroBel",
+                font=ctk.CTkFont(family="Segoe UI", size=26, weight="bold"),
+                text_color=COLOR_ACCENT,
+            ).pack(anchor="center")
+    else:
+        ctk.CTkLabel(
+            logo_frame,
+            text="⚡ EletroBel",
+            font=ctk.CTkFont(family="Segoe UI", size=26, weight="bold"),
+            text_color=COLOR_ACCENT,
+        ).pack(anchor="center")
 
     ctk.CTkLabel(
         card,
@@ -445,23 +459,6 @@ def LoginApp(janela, abrir_cadastro, abrir_menu, on_login_sucesso=None):
         command=fazer_login,
     )
     btn_login.pack(padx=35, pady=(2, 10))
-
-    # Botão Cadastrar
-    btn_cadastro = ctk.CTkButton(
-        card,
-        text="Criar nova conta",
-        font=ctk.CTkFont(size=13, weight="bold"),
-        fg_color="transparent",
-        hover_color="#182229",
-        text_color=COLOR_ACCENT,
-        border_width=1,
-        border_color=COLOR_ACCENT,
-        corner_radius=8,
-        height=38,
-        width=340,
-        command=abrir_cadastro,
-    )
-    btn_cadastro.pack(padx=35, pady=(0, 8))
 
     # Botão Voltar ao Menu Inicial
     btn_menu = ctk.CTkButton(

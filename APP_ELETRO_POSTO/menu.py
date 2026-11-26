@@ -1,5 +1,7 @@
+import os
 import customtkinter as ctk
 from tkinter import messagebox
+from PIL import Image
 import database
 
 # Configuração global de aparência
@@ -121,17 +123,26 @@ def Menu(janela, abrir_login=None, abrir_cadastro=None, abrir_perfil=None, usuar
     nav_frame = ctk.CTkFrame(scroll_container, fg_color="transparent")
     nav_frame.pack(fill="x", pady=(0, 25))
 
-    # Logo / Marca
+    # Logo / Marca (LOGO_ELETROBEL_POSTO_NOVO.jpg)
     logo_container = ctk.CTkFrame(nav_frame, fg_color="transparent")
     logo_container.pack(side="left")
 
-    logo_icon = ctk.CTkLabel(
-        logo_container,
-        text="⚡",
-        font=ctk.CTkFont(size=26, weight="bold"),
-        text_color=COLOR_ACCENT
-    )
-    logo_icon.pack(side="left", padx=(0, 6))
+    logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "LOGO_ELETROBEL_POSTO_NOVO.jpg")
+    if os.path.exists(logo_path):
+        try:
+            pil_logo = Image.open(logo_path)
+            altura_logo = 60  # Altura fixa do logo
+            largura_logo = int(altura_logo * (pil_logo.width / pil_logo.height))
+            logo_ctk = ctk.CTkImage(
+                light_image=pil_logo,
+                dark_image=pil_logo,
+                size=(largura_logo, altura_logo),
+            )
+            lbl_logo_img = ctk.CTkLabel(logo_container, image=logo_ctk, text="")
+            lbl_logo_img.image = logo_ctk
+            lbl_logo_img.pack(side="left", padx=(0, 10))
+        except Exception:
+            pass
 
     logo_label = ctk.CTkLabel(
         logo_container,
@@ -187,47 +198,22 @@ def Menu(janela, abrir_login=None, abrir_cadastro=None, abrir_perfil=None, usuar
     )
     btn_carros.pack(side="left", padx=4)
 
-    # Link Área do Cliente
+    # Botão Área do Cliente (destacado igual ao Cadastre-se)
     btn_area = ctk.CTkButton(
         actions_frame,
         text="Área do Cliente",
         fg_color="transparent",
-        hover_color="#182330",
-        text_color=COLOR_TEXT_MUTED,
-        font=ctk.CTkFont(family="Segoe UI", size=13),
-        width=110,
-        height=32,
+        border_color=COLOR_ACCENT,
+        border_width=1.5,
+        hover_color="#113322",
+        text_color=COLOR_ACCENT,
+        corner_radius=20,
+        font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
+        width=135,
+        height=34,
         command=nav_perfil
     )
-    btn_area.pack(side="left", padx=3)
-
-    # Link Gráficos do Banco
-    btn_graficos = ctk.CTkButton(
-        actions_frame,
-        text="📊 Gráficos",
-        fg_color="transparent",
-        hover_color="#182330",
-        text_color=COLOR_TEXT_MUTED,
-        font=ctk.CTkFont(family="Segoe UI", size=13),
-        width=90,
-        height=32,
-        command=nav_graficos
-    )
-    btn_graficos.pack(side="left", padx=3)
-
-    # Link Análise do Banco
-    btn_analise = ctk.CTkButton(
-        actions_frame,
-        text="📈 Análise BD",
-        fg_color="transparent",
-        hover_color="#182330",
-        text_color=COLOR_TEXT_MUTED,
-        font=ctk.CTkFont(family="Segoe UI", size=13),
-        width=100,
-        height=32,
-        command=nav_analise
-    )
-    btn_analise.pack(side="left", padx=3)
+    btn_area.pack(side="left", padx=(8, 4))
 
     if usuario_atual:
         primeiro_nome = usuario_atual.get("nome", "Usuário").split()[0]
@@ -274,22 +260,7 @@ def Menu(janela, abrir_login=None, abrir_cadastro=None, abrir_perfil=None, usuar
             height=34,
             command=nav_cadastro
         )
-        btn_cadastro.pack(side="left", padx=(10, 6))
-
-        # Botão Entrar
-        btn_entrar = ctk.CTkButton(
-            actions_frame,
-            text="Entrar",
-            fg_color=COLOR_ACCENT,
-            hover_color=COLOR_ACCENT_HOVER,
-            text_color="#000000",
-            font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
-            corner_radius=20,
-            width=80,
-            height=34,
-            command=nav_login
-        )
-        btn_entrar.pack(side="left")
+        btn_cadastro.pack(side="left", padx=(10, 0))
 
 
     # ==========================================

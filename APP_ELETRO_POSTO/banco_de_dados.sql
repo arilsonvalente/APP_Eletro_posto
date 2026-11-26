@@ -81,8 +81,9 @@ CREATE TABLE IF NOT EXISTS eletrobel_posto.servicos (
 
 -- Tabela: usuarios
 INSERT INTO eletrobel_posto.usuarios (id, nome, email, usuario, senha, tipo, criado_em) VALUES
-(1, 'Administrador EletroBel', 'admin@eletrobel.com', 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'admin', '2026-10-16 22:51:54'),
-(3, 'arilson', 'arilsonvalente@gmail.com', 'arilsonvalente', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 'cliente', '2026-10-16 23:23:22')
+(1, 'Administrador EletroBel', 'admin@eletrobel.com', 'admin', 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3', 'admin', '2026-10-16 22:51:54'),
+(3, 'arilson', 'arilsonvalente@gmail.com', 'arilsonvalente', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 'cliente', '2026-10-16 23:23:22'),
+(4, 'Diego Professor', 'diego@senac.br', 'diego', '15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225', 'cliente', '2026-11-25 22:31:54')
 ON DUPLICATE KEY UPDATE nome = VALUES(nome), email = VALUES(email), usuario = VALUES(usuario), senha = VALUES(senha), tipo = VALUES(tipo), criado_em = VALUES(criado_em);
 
 -- Tabela: estacoes
@@ -98,7 +99,8 @@ ON DUPLICATE KEY UPDATE nome = VALUES(nome), endereco = VALUES(endereco), potenc
 -- Tabela: veiculos
 INSERT INTO eletrobel_posto.veiculos (id, usuario_id, marca, modelo, placa, ano, tipo_conector, capacidade_bateria_kwh, criado_em) VALUES
 (1, 3, 'byd', 'dolphin', 'HFJKFKFSL', 2026, 'Tipo', 38.00, '2026-10-20 21:41:04'),
-(2, 3, 'gwm', 'Haval', 'BR22FG01', 2025, 'Tipo', 50.00, '2026-10-21 22:48:05')
+(2, 3, 'gwm', 'Haval', 'BR22FG01', 2025, 'Tipo', 50.00, '2026-10-21 22:48:05'),
+(3, 4, 'GWM', 'Haval', 'BRA23G5', 2025, 'CCS2', 52.00, '2026-11-25 22:34:23')
 ON DUPLICATE KEY UPDATE usuario_id = VALUES(usuario_id), marca = VALUES(marca), modelo = VALUES(modelo), placa = VALUES(placa), ano = VALUES(ano), tipo_conector = VALUES(tipo_conector), capacidade_bateria_kwh = VALUES(capacidade_bateria_kwh), criado_em = VALUES(criado_em);
 
 -- Tabela: servicos

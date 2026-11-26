@@ -42,9 +42,12 @@ coverage.xml
 # Environments
 env
 .env
+.venv
+.venv/
 venv
 env/
 venv/
+.lembrar_login.json
 # Jupyter Notebook checkpoints
 ipynb_checkpoints/
 # IDE-specific files (e.g., PyCharm, VSCode)
